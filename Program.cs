@@ -10,8 +10,24 @@ class Program
     // Пример: "  ким   АННА сергеевна " → "Ким Анна Сергеевна"
     static string Normalize(string raw)
     {
-        // TODO: напишите решение здесь
-        return "";
+        // Делим по пробелам и выбрасываем пустые куски от лишних пробелов
+        string[] words = raw.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        for (int i = 0; i < words.Length; i++)
+        {
+            // Отдельно обрабатываем части двойной фамилии
+            string[] parts = words[i].Split('-');
+
+            for (int j = 0; j < parts.Length; j++)
+            {
+                if (parts[j].Length > 0)
+                    parts[j] = parts[j].Substring(0, 1).ToUpper() + parts[j].Substring(1).ToLower();
+            }
+
+            words[i] = string.Join("-", parts);
+        }
+
+        return string.Join(" ", words);
     }
 
     // 2) Фамилия и инициалы: "Ахметова Айгерим Болатқызы" → "Ахметова А. Б."
@@ -19,8 +35,14 @@ class Program
     //    ФИО приходит уже в правильном виде (после Normalize).
     static string ShortName(string fullName)
     {
-        // TODO: напишите решение здесь
-        return "";
+        string[] words = fullName.Split(' ');
+        string result = words[0];
+
+        // Инициалы имени и отчества, если оно есть
+        for (int i = 1; i < words.Length; i++)
+            result += " " + words[i][0] + ".";
+
+        return result;
     }
 
     // 3) Можно ли принять ФИО из анкеты? Сначала приведите строку через Normalize, затем проверьте:
@@ -31,8 +53,25 @@ class Program
     // Пример: " ким   анна " → true, "Ким А." → false (точка), "Kim Anna" → false (латиница)
     static bool IsValid(string raw)
     {
-        // TODO: напишите решение здесь
-        return false;
+        string[] words = Normalize(raw).Split(' ');
+
+        if (words.Length < 2 || words.Length > 3)
+            return false;
+
+        foreach (string word in words)
+        {
+            if (word.Length < 2 || word.StartsWith('-') || word.EndsWith('-'))
+                return false;
+
+            foreach (char c in word)
+            {
+                // Сравниваем в нижнем регистре, чтобы не зависеть от регистра в Letters
+                if (c != '-' && !Letters.ToLower().Contains(char.ToLower(c)))
+                    return false;
+            }
+        }
+
+        return true;
     }
 
     static void Main(string[] args)
